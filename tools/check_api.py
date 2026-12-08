@@ -21,8 +21,9 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 ESOUI = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("ESOUI_DIR", "C:/src/esoui")
 SKIP_DIRS = {".git", "build", "tests", "testing", "tools", "docs", "__pycache__"}
 
-# Globals shared by the Trainer family, and price addons LibPrice reads (checked for presence).
-SHARED = {"TrainerCore_Target", "TrainerSlash", "MasterMerchant", "ArkadiusTradeTools", "TamrielTradeCentre"}
+# Globals shared by the Trainer family, and other addons the core only checks for.
+SHARED = {"TrainerCore_Target", "TrainerSlash", "MasterMerchant", "ArkadiusTradeTools", "TamrielTradeCentre",
+          "LibLazyCrafting"}  # LibLazyCrafting: only checked for, to avoid crafting at the same time
 LUA = {
     "assert", "error", "ipairs", "pairs", "pcall", "print", "select", "setmetatable", "tonumber",
     "tostring", "type", "unpack", "next", "rawget", "rawset", "string", "table", "math", "os",
