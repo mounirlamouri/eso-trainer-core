@@ -6,9 +6,9 @@ as cheaply as possible:
 - [Alchemy Trainer](https://github.com/mounirlamouri/eso-alchemy-trainer) (`/alchtrain`)
 - [Provisioning Trainer](https://github.com/mounirlamouri/eso-provisioning-trainer) (`/provtrain`)
 
-This is not an addon or a library players install. Each addon repo includes it as a git submodule
-at `core/`, and the build copies the files the addon's manifest lists into the addon, so every
-addon ships self-contained.
+**Players: install one of the addons above, not this.** It is not an addon or a library on its
+own: each addon repo includes it as a git submodule at `core/`, and the build copies the files the
+addon's manifest lists into the addon, so every addon ships self-contained.
 
 ## What is here
 
