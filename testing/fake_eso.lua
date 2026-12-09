@@ -155,6 +155,14 @@ function GetSkillLineRankXPExtents(_, _, r)
     return FAKE.starts[r], FAKE.starts[r + 1]
 end
 function GetAvailableSkillPoints() return FAKE.points end
+-- A LibDebugLogger stand-in that keeps what is logged: FAKE.logged = { { tag, text } }.
+-- Like the real one, it treats a first argument with a "%" token as a format.
+FAKE.logged = {}
+LibDebugLogger = { Create = function(_, tag)
+    return { Info = function(_, fmt, ...)
+        FAKE.logged[#FAKE.logged + 1] = { tag = tag, text = select("#", ...) > 0 and string.format(fmt, ...) or fmt }
+    end }
+end }
 function GetCVar(name) return name == "language.2" and "en" or "" end
 
 -- Inspiration bonuses: ESO Plus, race (3 = Orc), champion points per skill id, and an event bonus

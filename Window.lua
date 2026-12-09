@@ -43,6 +43,7 @@ local function build()
 end
 
 function Window.Show(heading, lines)
+    NS.Core.Log((heading or NS.title or NS.name) .. "\n" .. table.concat(lines, "\n"))
     if not win then build() end
     title:SetText(heading or NS.title or NS.name)
     label:SetText(table.concat(lines, "\n"))

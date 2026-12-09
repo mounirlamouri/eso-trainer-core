@@ -61,8 +61,23 @@ end
 -- Game-facing helpers --------------------------------------------------------------------
 -- Guarded so the file also loads in the offline test runtime.
 
+-- Everything the addon prints or shows in its window is also logged to LibDebugLogger when it is
+-- installed (optional), so the output can be read from its saved log after a /reloadui. Colour
+-- codes are stripped; the text goes in as an argument, never as a format (it may contain "%").
+local logger
+function Core.Log(text)
+    if logger == nil then
+        logger = (LibDebugLogger and LibDebugLogger.Create and LibDebugLogger:Create(NS.name)) or false
+    end
+    if logger then
+        local plain = tostring(text):gsub("|c%x%x%x%x%x%x", ""):gsub("|r", "")
+        logger:Info("%s", plain)
+    end
+end
+
 function Core.Print(fmt, ...)
     local msg = select("#", ...) > 0 and string.format(fmt, ...) or fmt
+    Core.Log(msg)
     local line = string.format("|c88CC88[%s]|r %s", NS.shortTitle or NS.name or "Trainer", msg)
     if CHAT_ROUTER then
         CHAT_ROUTER:AddSystemMessage(line)
