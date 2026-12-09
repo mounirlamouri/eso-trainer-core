@@ -39,6 +39,8 @@ From an addon repo: `py -3 tests/run.py`, `py -3 core/tools/check_api.py`,
   purchase-only mode (works in game). The planner keeps only passive ranks a planned craft needs and
   buys each where it is first needed (`pruneBuys`).
 - The top rank has no XP extents of its own: `Skill.Progress` reads each rank's next-rank start.
+- Crafting skill lines exist for every character from the start: a brand-new character gets a plan
+  without ever using a station (user, 2026-12-08). Do not add "use the station first" guards.
 - `testing/fake_eso.lua` uses UESP's real per-rank XP totals.
 - `## APIVersion` in addon manifests must come from `/eso-addon-dev:check-api-version`.
 
