@@ -175,3 +175,22 @@ do
     local lines = NS.Report.Full(plan, { currentRank = 1, maxRank = 30 }, { title = "Test" })
     check(#lines > 8, "report has lines")
 end
+
+-- Once-only bonus XP (alchemy: each reagent trait a pair teaches on its first craft): it lowers the
+-- crafts of the step that earns it; a key already earned by an earlier step earns nothing again.
+do
+    local input = baseInput()
+    input.candidates[1].bonuses = { { key = "A:x", xp = 50 }, { key = "B:x", xp = 45 } }
+    input.candidates[2].bonuses = { { key = "A:x", xp = 50 }, { key = "C:y", xp = 100 } }
+    local plan = Planner.Run(input)
+    local s1, s2 = plan.segments[1].steps[1], plan.segments[2].steps[1]
+    eq(s1.candidate.key, "t1", "tier 1 first")
+    eq(s1.bonusXp, 95, "both keys earned on the first step")
+    eq(s1.crafts, 81, "900 XP - 95 bonus = 805 -> 81 crafts instead of 90")
+    eq(s2.bonusXp, 100, "tier 2 earns only its new key (A:x was earned already)")
+    eq(s2.crafts, 36, "1000 XP - 100 bonus = 900 -> 36 crafts instead of 40")
+    local text = NS.Report.Full(plan, { currentRank = 1, maxRank = 30 })
+    local shown = false
+    for _, l in ipairs(text) do if l:find("+ 95 XP from traits learned", 1, true) then shown = true end end
+    check(shown, "the report shows the bonus")
+end

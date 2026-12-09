@@ -18,6 +18,10 @@
 --       ingredients = { { id, qty } },
 --       requires = { [passiveKey] = minLevel },
 --       oneOff = { id, cost, label },  -- optional: bought once before first use (e.g. a recipe)
+--       bonuses = { { key, xp } },     -- optional: extra XP earned once per key, on the first craft
+--                                      -- of a candidate listing it; a key earned by an earlier step
+--                                      -- earns nothing again (alchemy: each reagent trait a pair
+--                                      -- would teach, keyed "reagent:trait")
 --       preference,                    -- optional tie-break, lower wins
 --   } },
 --   prices = { [itemId] = gold | nil },
@@ -91,6 +95,15 @@ local function stockCrafts(candidate, ctx)
     return n
 end
 
+-- The once-only bonus XP a candidate would still earn: its keys not earned yet.
+local function bonusOf(candidate, ctx)
+    local xp = 0
+    for _, b in ipairs(candidate.bonuses or {}) do
+        if not ctx.bonusTaken[b.key] then xp = xp + (b.xp or 0) end
+    end
+    return xp
+end
+
 local function evaluate(candidate, crafts, segXP, ctx, coverage)
     local gold, value, unpricedOwned = costOf(candidate, crafts, ctx)
     if gold == nil then return nil end
@@ -103,11 +116,12 @@ local function evaluate(candidate, crafts, segXP, ctx, coverage)
         local share = cover > 0 and math.min(1, segXP / cover) or 1
         oneOffShare = oneOff.cost * share
     end
-    local xp = crafts * candidate.xp
+    local bonusXp = bonusOf(candidate, ctx)
+    local xp = crafts * candidate.xp + bonusXp
     local score = (gold + value * ctx.ownedValue + oneOffShare) / xp
     return {
         candidate = candidate, crafts = crafts, xp = xp, gold = gold + oneOffCost, ingredientGold = gold,
-        value = value, oneOffCost = oneOffCost, score = score, unpricedOwned = unpricedOwned,
+        value = value, oneOffCost = oneOffCost, score = score, unpricedOwned = unpricedOwned, bonusXp = bonusXp,
     }
 end
 
@@ -138,6 +152,7 @@ local function applyStep(step, ctx, shopping)
         entry.owned = entry.owned + fromStock
         entry.buy = entry.buy + (need - fromStock)
     end
+    for _, b in ipairs(step.candidate.bonuses or {}) do ctx.bonusTaken[b.key] = true end
     local oneOff = step.candidate.oneOff
     if oneOff and not ctx.acquired[oneOff.id] then
         ctx.acquired[oneOff.id] = true
@@ -148,7 +163,7 @@ end
 local function runPass(input, coverage)
     local maxRank = input.maxRank
     local ctx = {
-        stock = {}, prices = input.prices or {}, acquired = {}, oneOffs = {},
+        stock = {}, prices = input.prices or {}, acquired = {}, oneOffs = {}, bonusTaken = {},
         ownedValue = input.ownedValue or 1,
     }
     for id, n in pairs(input.owned or {}) do ctx.stock[id] = n end
@@ -223,7 +238,8 @@ local function runPass(input, coverage)
             local best
             for _, c in ipairs(input.candidates or {}) do
                 if c.xp and c.xp > 0 and eligible(c, levels) then
-                    local full = ceil(segXP / c.xp)
+                    -- A once-only bonus counts towards the segment: fewer crafts, at least one.
+                    local full = math.max(1, ceil((segXP - bonusOf(c, ctx)) / c.xp))
                     local option = evaluate(c, full, segXP, ctx, coverage)
                     if option then
                         option.fullSegment = true
@@ -232,7 +248,7 @@ local function runPass(input, coverage)
                     if ctx.ownedValue < 1 then
                         local k = math.min(stockCrafts(c, ctx), full)
                         if k > 0 and k < full then
-                            local partial = evaluate(c, k, k * c.xp, ctx, coverage)
+                            local partial = evaluate(c, k, k * c.xp + bonusOf(c, ctx), ctx, coverage)
                             if partial then
                                 partial.fullSegment = false
                                 if better(partial, best) then best = partial end

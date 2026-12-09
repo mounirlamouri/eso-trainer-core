@@ -19,6 +19,9 @@ local function stepText(step, opts)
     local xpNote = string.format("%s XP each", Core.FormatNumber(c.xp))
     if c.xpSource == "estimate" then xpNote = xpNote .. ", estimated" end
     local text = string.format("%s x %s (%s) %s", Core.FormatNumber(step.crafts), c.label, xpNote, gold(step.gold))
+    if (step.bonusXp or 0) > 0 then
+        text = text .. GREY .. string.format(" + %s XP from traits learned", Core.FormatNumber(step.bonusXp)) .. END
+    end
     if step.value > 0 then
         text = text .. GREY .. string.format(" + %s of owned items", Core.FormatGold(step.value)) .. END
     end

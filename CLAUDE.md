@@ -37,7 +37,9 @@ From an addon repo: `py -3 tests/run.py`, `py -3 core/tools/check_api.py`,
   own: TTC, then ATT, then MM (the user finds MM often wrong for alchemy items).
 - Skill points are spent through `skillData:GetPointAllocator():Purchase()/IncreaseRank()` in
   purchase-only mode (works in game). The planner keeps only passive ranks a planned craft needs and
-  buys each where it is first needed (`pruneBuys`).
+  buys each where it is first needed (`pruneBuys`). Candidates may carry once-only `bonuses`
+  ({ key, xp }): XP earned on the first craft of a candidate listing a key not yet earned (alchemy:
+  traits a pair teaches), so steps need fewer crafts.
 - The top rank has no XP extents of its own: `Skill.Progress` reads each rank's next-rank start.
 - Crafting skill lines exist for every character from the start: a brand-new character gets a plan
   without ever using a station (user, 2026-12-08). Do not add "use the station first" guards.
