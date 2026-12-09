@@ -12,6 +12,32 @@ py -3 tests/run.py   # core unit tests (planner, XP model, /train picker) + impo
 From an addon repo: `py -3 tests/run.py`, `py -3 core/tools/check_api.py`,
 `py -3 core/tools/build.py [--install|--zip]`, `py -3 core/tools/import_xp.py`.
 
+## Repos and places (this PC)
+- GitHub, all public, GPL-3.0: `mounirlamouri/eso-trainer-core` (this), `eso-alchemy-trainer`,
+  `eso-provisioning-trainer`; clones in `C:/src/<name>`. The addon repos use the relative submodule
+  URL `../eso-trainer-core`.
+- Game folders: `~/Documents/Elder Scrolls Online/live/AddOns` (build `--install` copies
+  there) and `.../live/SavedVariables` (`<Addon>.lua` saved data, `LibDebugLogger.lua` log).
+- `C:/src/esoui`: clone of github.com/esoui/esoui, used by `check_api.py` and for API lookups. Its
+  `pts` branch can lag: ESOUI's upload form and other addons' manifests show the real next version.
+- Python is `py -3` (not `python3`); tests need `lupa`.
+
+## Working with the user
+- In-game checks: the user runs commands, then `/reloadui` so the game writes saved data. Everything
+  the addons print or show in a window is also logged to LibDebugLogger (`Core.Log`), so read
+  `SavedVariables/LibDebugLogger.lua` (table `LibDebugLoggerLog`; entries tagged with the addon name,
+  multi-line window text split into parts) and `SavedVariables/<Addon>.lua` instead of asking the
+  user to copy text. Errors show in the same log.
+- The user prefers few commands and small, plain features; commands were trimmed to plan, buy,
+  start, info, price, set (+ provisioning's own). Removed on purpose, do not bring back: cost, check,
+  dry, target (a rank on plan/buy/start does it), xp/dump/discover (all in info), stop (leaving the
+  station stops), measure (built-in XP tables), spend (start spends), the debug setting, `/tr`.
+- Commits: short messages that say what changed, no design rationale while the design is unsettled;
+  end with the Co-Authored-By line. Commit when asked or after an agreed change; push only when the
+  user says so (the repos are public).
+- Prices: TTC first, then ATT, then MM (the user finds MM unreliable). A `## APIVersion` lists only
+  versions the addon was tried on.
+
 ## Rules
 - Core files bind `local NS = TrainerCore_Target` at load. Each addon's `Namespace.lua` sets it first;
   its `Main.lua` clears it last. Do not add `...`-based tricks: ESO passes nothing to addon files.
