@@ -61,7 +61,8 @@ From an addon repo: `py -3 tests/run.py`, `py -3 core/tools/check_api.py`,
   (observed / bonus) and returns base x bonus; `Calibration()` (median measured/built-in) only
   reports. A craft that ends at rank 50 is not recorded (XP is cut at the cap).
 - The bonus is read by `Bonus.lua`: ESO Plus, Orc (race id 3), champion skill 72 (Inspiration Boost,
-  15 points a stage, 3 stages); additive (UESP).
+  15 points a stage, 3 stages); additive (UESP). All three verified in game on 2026-12-10 (an Orc: +20%;
+  a character with Inspiration Boost maxed: "3 of 3 stages", +40% with ESO Plus).
 - LibPrice must be asked for market sources only; unfiltered it falls back to the NPC sell price. It
   ignores the order sources are requested in (always MM, ATT, TTC), so `Prices.lua` asks each on its
   own: TTC, then ATT, then MM (the user finds MM often wrong for alchemy items).
