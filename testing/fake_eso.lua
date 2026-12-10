@@ -352,12 +352,15 @@ KEYBIND_STRIP = {
     UpdateKeybindButtonGroup = function() end,
 }
 local function value(v) if type(v) == "function" then return v() end return v end
--- The shown button on this key: { name = text, Press = function() }, or nil.
+-- The shown button on this key: { name = text, enabled = bool, Press = function() }, or nil. Like the
+-- real strip, pressing a disabled button does nothing.
 function FAKE.Button(keybind)
     for group in pairs(FAKE.strip) do
         for _, button in ipairs(group) do
             if button.keybind == keybind and value(button.visible) ~= false then
-                return { name = value(button.name), Press = button.callback }
+                local enabled = value(button.enabled) ~= false
+                return { name = value(button.name), enabled = enabled,
+                         Press = function() if enabled then button.callback() end end }
             end
         end
     end

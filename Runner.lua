@@ -50,6 +50,12 @@ local function buttonName()
     return "Start levelling"
 end
 
+-- The skill line is at its top rank: nothing left to level, so the button is greyed out.
+local function maxedOut()
+    local progress = NS.Skill.Progress()
+    return progress ~= nil and progress.rank >= progress.maxRank
+end
+
 local function addStationButton()
     if not (NS.stationScene and KEYBIND_STRIP and SCENE_MANAGER) then return end
     local scene = SCENE_MANAGER:GetScene(NS.stationScene)
@@ -60,6 +66,7 @@ local function addStationButton()
             name = buttonName,
             keybind = NS.stationKey or "UI_SHORTCUT_TERTIARY",
             callback = function() Runner.Toggle() end,
+            enabled = function() return state.running or not maxedOut() end,
         },
     }
     scene:RegisterCallback("StateChange", function(_, newState)
