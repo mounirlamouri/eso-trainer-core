@@ -155,6 +155,15 @@ function GetSkillLineRankXPExtents(_, _, r)
     return FAKE.starts[r], FAKE.starts[r + 1]
 end
 function GetAvailableSkillPoints() return FAKE.points end
+-- The addon manager: one entry, the booted addon, with the author its manifest declares
+-- (FAKE.author, set by the test runner's caller or left nil).
+function GetAddOnManager()
+    return {
+        GetNumAddOns = function() return 1 end,
+        GetAddOnInfo = function() return FAKE.addon, FAKE.addon, FAKE.author or "test author" end,
+    }
+end
+
 -- A LibAddonMenu-2.0 stand-in that keeps the registered panel: FAKE.lam = { name, panel, controls }.
 -- Dropdowns with a reference become globals with UpdateChoices, like the real controls.
 TEXT_TYPE_NUMERIC_UNSIGNED_INT = 3

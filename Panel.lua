@@ -12,6 +12,18 @@ local panelControl -- the panel LibAddonMenu returns, for refreshes
 
 local function lam() return LibAddonMenu2 end
 
+-- The author as the addon's manifest declares it (## Author), read from the game's addon manager,
+-- so the name lives in one place.
+local function manifestAuthor()
+    local manager = GetAddOnManager and GetAddOnManager()
+    if not manager then return nil end
+    for i = 1, manager:GetNumAddOns() do
+        local name, _, author = manager:GetAddOnInfo(i)
+        if name == NS.name then return author end
+    end
+    return nil
+end
+
 local function refresh()
     if panelControl and CALLBACK_MANAGER then CALLBACK_MANAGER:FireCallbacks("LAM-RefreshPanel", panelControl) end
 end
@@ -132,7 +144,7 @@ function Panel.Init()
     if not (LAM and LAM.RegisterAddonPanel) then return end
     local panelName = NS.name .. "Panel"
     panelControl = LAM:RegisterAddonPanel(panelName, {
-        type = "panel", name = NS.title, displayName = NS.title, author = NS.author or "mounir",
+        type = "panel", name = NS.title, displayName = NS.title, author = manifestAuthor(),
         version = NS.version, slashCommand = nil, registerForRefresh = true, registerForDefaults = true,
     })
     LAM:RegisterOptionControls(panelName, Panel.Controls())
