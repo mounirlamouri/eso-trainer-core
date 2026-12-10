@@ -106,9 +106,9 @@ function Panel.Controls()
           getFunc = setting("autoStart"), setFunc = setSetting("autoStart"), default = NS.SettingsCore.DEFAULTS.autoStart },
 
         { type = "header", name = "Cost" },
-        { type = "dropdown", name = "Prices from",
-          tooltip = "The first source with a price is used. Arkadius Trade Tools is second either way.",
-          choices = { "Tamriel Trade Centre first", "Master Merchant first" }, choicesValues = { "ttc", "mm" },
+        { type = "dropdown", name = "First price source",
+          tooltip = "Prices are taken from this source first. If it has no price, Arkadius Trade Tools is next, then the other one.",
+          choices = { "Tamriel Trade Centre", "Master Merchant" }, choicesValues = { "ttc", "mm" },
           getFunc = setting("priceOrder"), setFunc = setSetting("priceOrder"), default = NS.SettingsCore.DEFAULTS.priceOrder },
         { type = "slider", name = "Value of items I own", min = 0, max = 100, step = 5,
           tooltip = "100%: counted at market price, so rare ones are kept. 0%: used first, as if free.",
