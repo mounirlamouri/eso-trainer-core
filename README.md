@@ -14,7 +14,7 @@ addon's manifest lists into the addon, so every addon ships self-contained.
 
 | Path | What it is |
 |---|---|
-| `*.lua` | game glue shared by the addons: chat commands (including the shared `/train`), settings and the settings panel, prices (LibPrice, TTC first), skill line and passives, inspiration bonus, inventory, the station loop, the plan window |
+| `*.lua` | game glue shared by the addons: chat commands (including the shared `/train`), settings and the settings panel, prices (LibPrice, TTC or MM first), skill line and passives, inspiration bonus, inventory, the station loop, the plan window |
 | `logic/*.lua` | pure Lua, no game calls: the cheapest-path planner, the XP model, reports, the `/train` dispatcher |
 | `testing/` | a fake ESO client (`fake_eso.lua`), test helpers and `harness.py`, which every addon's `tests/run.py` uses |
 | `tests/` | the core's own tests |

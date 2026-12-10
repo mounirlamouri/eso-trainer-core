@@ -106,6 +106,10 @@ function Panel.Controls()
           getFunc = setting("autoStart"), setFunc = setSetting("autoStart"), default = NS.SettingsCore.DEFAULTS.autoStart },
 
         { type = "header", name = "Cost" },
+        { type = "dropdown", name = "Prices from",
+          tooltip = "The first source with a price is used. Arkadius Trade Tools is second either way.",
+          choices = { "Tamriel Trade Centre first", "Master Merchant first" }, choicesValues = { "ttc", "mm" },
+          getFunc = setting("priceOrder"), setFunc = setSetting("priceOrder"), default = NS.SettingsCore.DEFAULTS.priceOrder },
         { type = "slider", name = "Value of items I own", min = 0, max = 100, step = 5,
           tooltip = "100%: counted at market price, so rare ones are kept. 0%: used first, as if free.",
           getFunc = function() return math.floor((NS.settings.ownedValue or 1) * 100 + 0.5) end,

@@ -12,6 +12,7 @@ S.DEFAULTS = {
     batchSize = 50,          -- most iterations per craft call
     minFreeSlots = 3,        -- stop when the backpack has fewer free slots
     maxUnitPrice = 2000,     -- never plan with an ingredient more expensive than this per unit
+    priceOrder = "ttc",      -- price source tried first: "ttc" (TTC, ATT, MM) or "mm" (MM, ATT, TTC)
     priceOverrides = {},
     xp = {},                 -- XpModel store
 }
@@ -23,6 +24,7 @@ S.SPECS = {
     batchSize = { type = "number", min = 1, max = 1000, help = "most crafts per batch" },
     minFreeSlots = { type = "number", min = 1, max = 50, help = "stop crafting below this many free bag slots" },
     maxUnitPrice = { type = "number", min = 0, max = 1000000, help = "never use an ingredient more expensive than this per unit (gold)" },
+    priceOrder = { type = "choice", choices = { "ttc", "mm" }, help = "prices tried first from: ttc (then ATT, then MM) or mm (then ATT, then TTC)" },
 }
 
 -- addonDefaults / addonSpecs extend the shared ones.

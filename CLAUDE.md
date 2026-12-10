@@ -35,8 +35,9 @@ From an addon repo: `py -3 tests/run.py`, `py -3 core/tools/check_api.py`,
 - Commits: short messages that say what changed, no design rationale while the design is unsettled;
   end with the Co-Authored-By line. Commit when asked or after an agreed change; push only when the
   user says so (the repos are public).
-- Prices: TTC first, then ATT, then MM (the user finds MM unreliable). A `## APIVersion` lists only
-  versions the addon was tried on.
+- Prices: TTC first, then ATT, then MM by default (the user finds MM unreliable); the `priceOrder`
+  setting "mm" gives LibPrice's own order, MM, ATT, TTC (the user's choice, 2026-12-10).
+  A `## APIVersion` lists only versions the addon was tried on.
 
 ## Rules
 - Core files bind `local NS = TrainerCore_Target` at load. Each addon's `Namespace.lua` sets it first;
@@ -65,7 +66,7 @@ From an addon repo: `py -3 tests/run.py`, `py -3 core/tools/check_api.py`,
   a character with Inspiration Boost maxed: "3 of 3 stages", +40% with ESO Plus).
 - LibPrice must be asked for market sources only; unfiltered it falls back to the NPC sell price. It
   ignores the order sources are requested in (always MM, ATT, TTC), so `Prices.lua` asks each on its
-  own: TTC, then ATT, then MM (the user finds MM often wrong for alchemy items).
+  own, in the `priceOrder` setting's order (`Prices.ORDERS`).
 - Skill points are spent through `skillData:GetPointAllocator():Purchase()/IncreaseRank()` in
   purchase-only mode (works in game). The planner keeps only passive ranks a planned craft needs and
   buys each where it is first needed (`pruneBuys`). Candidates may carry once-only `bonuses`
