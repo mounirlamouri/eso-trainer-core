@@ -25,8 +25,8 @@ From an addon repo: `py -3 tests/run.py`, `py -3 core/tools/check_api.py`,
 ## Working with the user
 - In-game checks: the user runs commands, then `/reloadui` so the game writes saved data. Everything
   the addons print or show in a window is also logged to LibDebugLogger (`Core.Log`), so read
-  `SavedVariables/LibDebugLogger.lua` (table `LibDebugLoggerLog`; entries tagged with the addon name,
-  multi-line window text split into parts) and `SavedVariables/<Addon>.lua` instead of asking the
+  `SavedVariables/LibDebugLogger.lua` (table `LibDebugLoggerLog`; each entry's field [4] is the level,
+  [5] the tag (the addon name), [6] the message, a table of parts for multi-line window text) and `SavedVariables/<Addon>.lua` instead of asking the
   user to copy text. Errors show in the same log.
 - The user prefers few commands and small, plain features; commands were trimmed to plan, buy,
   start, info, price, set (+ provisioning's own). Removed on purpose, do not bring back: cost, check,
