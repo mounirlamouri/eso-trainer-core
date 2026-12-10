@@ -65,7 +65,7 @@ segments rest on estimated XP.
 State machine driven by `EVENT_CRAFT_COMPLETED` / `EVENT_CRAFT_FAILED` / station end / non-combat bonus change:
 pre-flight → (spend point if one is due) → craft a batch sized to the next breakpoint (clamped by the engine's
 max iterations, a user batch cap and free bag slots) → re-plan → repeat; pause on anything unexpected.
-Started with `/alchtrain start` / `/provtrain start` or a keybind; optional auto-start when the station opens.
+Started with `/alchtrain start` / `/provtrain start` or the station's Start levelling button; optional auto-start when the station opens.
 
 ## Commands (both addons)
 `plan` (full plan and total cost, works anywhere), `cost` (totals), `buy` (shopping list), `check` (pre-flight),

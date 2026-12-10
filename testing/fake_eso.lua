@@ -322,3 +322,43 @@ function ZO_PreHook(objectTable, name, hook)
         if not hook(...) then return original(...) end
     end
 end
+
+-- Scenes and the keybind strip: FAKE.ShowScene(name) / FAKE.HideScene(name) fire a scene's state
+-- callbacks; FAKE.strip holds the button groups shown, FAKE.PressKey(keybind) runs a shown button.
+SCENE_SHOWING, SCENE_SHOWN, SCENE_HIDING, SCENE_HIDDEN = "showing", "shown", "hiding", "hidden"
+KEYBIND_STRIP_ALIGN_LEFT, KEYBIND_STRIP_ALIGN_CENTER, KEYBIND_STRIP_ALIGN_RIGHT = 1, 2, 3
+FAKE.scenes, FAKE.strip = {}, {}
+local function fakeScene(name)
+    local scene = FAKE.scenes[name]
+    if not scene then
+        scene = { callbacks = {} }
+        function scene:RegisterCallback(event, fn)
+            if event == "StateChange" then self.callbacks[#self.callbacks + 1] = fn end
+        end
+        FAKE.scenes[name] = scene
+    end
+    return scene
+end
+SCENE_MANAGER = { GetScene = function(_, name) return fakeScene(name) end }
+function FAKE.ShowScene(name)
+    for _, fn in ipairs(fakeScene(name).callbacks) do fn(SCENE_HIDDEN, SCENE_SHOWING) end
+end
+function FAKE.HideScene(name)
+    for _, fn in ipairs(fakeScene(name).callbacks) do fn(SCENE_SHOWN, SCENE_HIDDEN) end
+end
+KEYBIND_STRIP = {
+    AddKeybindButtonGroup = function(_, group) FAKE.strip[group] = true end,
+    RemoveKeybindButtonGroup = function(_, group) FAKE.strip[group] = nil end,
+    UpdateKeybindButtonGroup = function() end,
+}
+local function value(v) if type(v) == "function" then return v() end return v end
+-- The shown button on this key: { name = text, Press = function() }, or nil.
+function FAKE.Button(keybind)
+    for group in pairs(FAKE.strip) do
+        for _, button in ipairs(group) do
+            if button.keybind == keybind and value(button.visible) ~= false then
+                return { name = value(button.name), Press = button.callback }
+            end
+        end
+    end
+end

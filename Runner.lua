@@ -34,11 +34,49 @@ end
 
 function Runner.IsRunning() return state.running end
 
+-- A start/stop button on the station's own keybind strip, beside the game's Craft button. Its key is
+-- one the station leaves free (NS.stationKey, default UI_SHORTCUT_TERTIARY).
+local stationButtons
+
+local function refreshButton()
+    if stationButtons and KEYBIND_STRIP then KEYBIND_STRIP:UpdateKeybindButtonGroup(stationButtons) end
+end
+
+function Runner.RefreshButton() refreshButton() end
+
+local function buttonName()
+    if state.running then return "Stop levelling" end
+    if NS.targetRank then return string.format("Start levelling to rank %d", NS.targetRank) end
+    return "Start levelling"
+end
+
+local function addStationButton()
+    if not (NS.stationScene and KEYBIND_STRIP and SCENE_MANAGER) then return end
+    local scene = SCENE_MANAGER:GetScene(NS.stationScene)
+    if not scene then return end
+    stationButtons = {
+        alignment = KEYBIND_STRIP_ALIGN_CENTER,
+        {
+            name = buttonName,
+            keybind = NS.stationKey or "UI_SHORTCUT_TERTIARY",
+            callback = function() Runner.Toggle() end,
+        },
+    }
+    scene:RegisterCallback("StateChange", function(_, newState)
+        if newState == SCENE_SHOWING then
+            KEYBIND_STRIP:AddKeybindButtonGroup(stationButtons)
+        elseif newState == SCENE_HIDDEN then
+            KEYBIND_STRIP:RemoveKeybindButtonGroup(stationButtons)
+        end
+    end)
+end
+
 function Runner.Stop(reason)
     if state.running and reason then Core.Print("Stopped: %s", reason) end
     state.running = false
     state.waiting = nil
     state.action = nil
+    refreshButton()
 end
 
 local function later(fn, ms)
@@ -172,7 +210,8 @@ function Runner.Start(quiet)
     end
     state.running = true
     state.waiting = nil
-    if not quiet then Core.Print("Started. Leaving the station (or the keybind) stops it.") end
+    if not quiet then Core.Print("Started. Leaving the station (or Stop levelling) stops it.") end
+    refreshButton()
     Runner.Step()
 end
 
@@ -193,6 +232,7 @@ end
 
 function Runner.Init()
     hookManualCrafts()
+    addStationButton()
     EVENT_NS = NS.name .. "Runner"
     EVENT_MANAGER:RegisterForEvent(EVENT_NS, EVENT_CRAFTING_STATION_INTERACT, onStationOpen)
     EVENT_MANAGER:RegisterForEvent(EVENT_NS, EVENT_END_CRAFTING_STATION_INTERACT, onStationEnd)
