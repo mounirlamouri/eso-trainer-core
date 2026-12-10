@@ -11,7 +11,7 @@ S.DEFAULTS = {
     ownedValue = 1,          -- 0..1: owned items valued at this share of market price
     batchSize = 50,          -- most iterations per craft call
     minFreeSlots = 3,        -- stop when the backpack has fewer free slots
-    maxUnitPrice = 2000,     -- never plan with an ingredient more expensive than this per unit
+    maxUnitPrice = 500,      -- never plan with an ingredient more expensive than this per unit
     priceOrder = "ttc",      -- price source tried first: "ttc" (TTC, ATT, MM) or "mm" (MM, ATT, TTC)
     priceOverrides = {},
     xp = {},                 -- XpModel store
@@ -36,6 +36,11 @@ function S.Init(savedVariablesName, addonDefaults, addonSpecs)
     -- Older saves: spendPoints was "auto" | "confirm" | "never"; debug existed.
     if type(NS.settings.spendPoints) == "string" then NS.settings.spendPoints = (NS.settings.spendPoints == "auto") end
     NS.settings.debug = nil
+    -- Older saves: the cap was 2,000g by default, which blocked no reagent; lowered once to 500g.
+    if not NS.settings.capLowered then
+        if NS.settings.maxUnitPrice == 2000 then NS.settings.maxUnitPrice = 500 end
+        NS.settings.capLowered = true
+    end
     Core.ApplyDefaults(NS.settings, defaults)
 
     NS.settingSpecs = {}
