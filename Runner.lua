@@ -90,6 +90,7 @@ function Runner.Step()
         state.action = action
         state.iterations = n
         state.waiting = "craft"
+        state.inFlight = { action = action, n = n } -- kept by Stop: a batch finishes even if the player leaves
         Core.Print("Crafting %d x %s", n, action.label)
         action.Craft(n)
         return
@@ -108,6 +109,13 @@ end
 local function onCraftCompleted(_, craftSkill)
     if craftSkill ~= NS.craftingType then return end
     local inspiration = GetLastCraftingResultTotalInspiration and GetLastCraftingResultTotalInspiration() or 0
+    local flight = state.inFlight
+    state.inFlight = nil
+    if state.waiting ~= "craft" and flight then
+        -- Our batch, completed after the runner stopped (the player left the station): still measure it.
+        if NS.Game.OnCraftCompleted then NS.Game.OnCraftCompleted(flight.action, flight.n, inspiration) end
+        return
+    end
     if state.waiting ~= "craft" then
         -- A craft made by hand (or by another addon): measure it too.
         local manual = state.manual
@@ -120,11 +128,11 @@ local function onCraftCompleted(_, craftSkill)
     state.waiting = nil
     local action, n = state.action, state.iterations
     state.action = nil
-    if not atStation() then return Runner.Stop("left the station") end
     if action and action.after then action.after(n, inspiration) end
     if action and NS.Game.OnCraftCompleted then
         NS.Game.OnCraftCompleted(action, n, inspiration)
     end
+    if not atStation() then return Runner.Stop("left the station") end
     later(Runner.Step)
 end
 

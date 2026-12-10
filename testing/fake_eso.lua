@@ -286,7 +286,8 @@ function FAKE.GainXp(perCraft, n)
     FAKE.lastInspiration = gained
     FAKE.xp = FAKE.xp + gained
     FAKE.crafts = FAKE.crafts + n
-    zo_callLater(function() FAKE.Fire(EVENT_CRAFT_COMPLETED, FAKE.station) end, 200)
+    local station = FAKE.station -- the craft's type, even if the player leaves before it completes
+    zo_callLater(function() FAKE.Fire(EVENT_CRAFT_COMPLETED, station) end, 200)
 end
 
 -- Loads every Lua file of an addon in manifest order (run.py passes the list), then fires
