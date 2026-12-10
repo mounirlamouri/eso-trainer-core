@@ -47,6 +47,10 @@ From an addon repo: `py -3 tests/run.py`, `py -3 core/tools/check_api.py`,
 - The tools find the addon from its manifest (the root `.txt` with `## Title:`): its name, saved
   variables and file list. Nothing in the core may hard-code an addon name.
 - A change here must keep every addon repo's tests passing; bump the submodule in each.
+- Settings panel (`Panel.lua`, LibAddonMenu-2.0, optional): one panel per addon, built from
+  `Panel.Controls()`; an addon adds its own group through `NS.panelExtras`, placed before
+  "Advanced". Price overrides: listed with market price, removed via dropdown + button or all at
+  once; LibAddonMenu cannot hide controls, so they grey out when there are none.
 - Commands: each addon has its own slash command; `/train` is shared: `Commands.Init` registers the
   addon in the `TrainerSlash` global and the first addon installs one dispatcher (as `/trainer` if
   another addon owns `/train`); `logic/SharedSlash.lua` picks the addon (named, only one, or station).

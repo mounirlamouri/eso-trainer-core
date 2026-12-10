@@ -155,6 +155,32 @@ function GetSkillLineRankXPExtents(_, _, r)
     return FAKE.starts[r], FAKE.starts[r + 1]
 end
 function GetAvailableSkillPoints() return FAKE.points end
+-- A LibAddonMenu-2.0 stand-in that keeps the registered panel: FAKE.lam = { name, panel, controls }.
+-- Dropdowns with a reference become globals with UpdateChoices, like the real controls.
+TEXT_TYPE_NUMERIC_UNSIGNED_INT = 3
+CALLBACK_MANAGER = { callbacks = {} }
+function CALLBACK_MANAGER:RegisterCallback(name, fn) self.callbacks[name] = self.callbacks[name] or {} table.insert(self.callbacks[name], fn) end
+function CALLBACK_MANAGER:FireCallbacks(name, ...) for _, fn in ipairs(self.callbacks[name] or {}) do fn(...) end end
+FAKE.lam = {}
+LibAddonMenu2 = {
+    RegisterAddonPanel = function(_, name, data)
+        FAKE.lam.name, FAKE.lam.panel = name, { data = data }
+        return FAKE.lam.panel
+    end,
+    RegisterOptionControls = function(_, name, controls)
+        FAKE.lam.controls = controls
+        local function walk(list)
+            for _, c in ipairs(list) do
+                if c.reference then
+                    _G[c.reference] = { UpdateChoices = function(self, names, values) self.choices, self.values = names, values end }
+                end
+                if c.controls then walk(c.controls) end
+            end
+        end
+        walk(controls)
+    end,
+}
+
 -- A LibDebugLogger stand-in that keeps what is logged: FAKE.logged = { { tag, text } }.
 -- Like the real one, it treats a first argument with a "%" token as a format.
 FAKE.logged = {}

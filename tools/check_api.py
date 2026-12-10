@@ -23,7 +23,8 @@ SKIP_DIRS = {".git", "build", "tests", "testing", "tools", "docs", "__pycache__"
 
 # Globals shared by the Trainer family, and other addons the core only checks for.
 SHARED = {"TrainerCore_Target", "TrainerSlash", "MasterMerchant", "ArkadiusTradeTools", "TamrielTradeCentre",
-          "LibLazyCrafting"}  # LibLazyCrafting: only checked for, to avoid crafting at the same time
+          "LibLazyCrafting", "LibAddonMenu2"}  # LibLazyCrafting: only checked for, to avoid
+# crafting at the same time; LibAddonMenu2: the global of the optional LibAddonMenu-2.0
 LUA = {
     "assert", "error", "ipairs", "pairs", "pcall", "print", "select", "setmetatable", "tonumber",
     "tostring", "type", "unpack", "next", "rawget", "rawset", "string", "table", "math", "os",
